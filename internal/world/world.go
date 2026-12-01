@@ -6,24 +6,29 @@ import (
 )
 
 type World struct {
-	width  int
-	height int
-	tiles  []Tile
+	width          int
+	height         int
+	tiles          []Tile
+	tileSizeMeters int
 }
 
-func NewWorld(width, height int) (*World, error) {
+func NewWorld(width, height, tileSizeMeters int) (*World, error) {
 	if width <= 0 || height <= 0 {
 		return nil, fmt.Errorf("invalid world dimensions: %dx%d", width, height)
 	}
 	if width > math.MaxInt/height {
 		return nil, fmt.Errorf("world dimensions too large: %dx%d", width, height)
 	}
+	if tileSizeMeters <= 0 {
+		return nil, fmt.Errorf("invalid tile size: %d", tileSizeMeters)
+	}
 
 	tiles := make([]Tile, width*height)
 	return &World{
-		width:  width,
-		height: height,
-		tiles:  tiles,
+		width:          width,
+		height:         height,
+		tiles:          tiles,
+		tileSizeMeters: tileSizeMeters,
 	}, nil
 }
 
@@ -65,4 +70,8 @@ func (w *World) Width() int {
 
 func (w *World) Height() int {
 	return w.height
+}
+
+func (w *World) TileSizeMeters() int {
+	return w.tileSizeMeters
 }

@@ -46,8 +46,9 @@ func newDemoWorld() (*world.World, error) {
 	if width == 0 {
 		return nil, errors.New("layout has zero columns")
 	}
+	tileSize := 500
 
-	w, err := world.NewWorld(width, height)
+	w, err := world.NewWorld(width, height, tileSize)
 	if err != nil {
 		return nil, err
 	}

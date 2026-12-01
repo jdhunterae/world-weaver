@@ -5,22 +5,23 @@ import (
 	"testing"
 )
 
-func TestWorldTileSize(t *testing.T) {
+func TestWorldDimensions(t *testing.T) {
 	tests := []struct {
-		name     string
-		width    int
-		height   int
-		expected int
+		name           string
+		width          int
+		height         int
+		tileSizeMeters int
+		expected       int
 	}{
-		{"1x1", 1, 1, 1},
-		{"5x5", 5, 5, 25},
-		{"10x4", 10, 4, 40},
-		{"4x10", 4, 10, 40},
+		{"1x1", 1, 1, 500, 1},
+		{"5x5", 5, 5, 500, 25},
+		{"10x4", 10, 4, 500, 40},
+		{"4x10", 4, 10, 500, 40},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			world, err := NewWorld(tt.width, tt.height)
+			world, err := NewWorld(tt.width, tt.height, tt.tileSizeMeters)
 
 			if err != nil {
 				t.Fatalf("unexpected error: %v", err)
@@ -46,23 +47,24 @@ func TestWorldTileSize(t *testing.T) {
 
 func TestWorldInvalidSizes(t *testing.T) {
 	tests := []struct {
-		name   string
-		width  int
-		height int
+		name           string
+		width          int
+		height         int
+		tileSizeMeters int
 	}{
-		{"0x5", 0, 5},
-		{"5x0", 5, 0},
-		{"0x0", 0, 0},
-		{"-1x5", -1, 5},
-		{"5x-1", 5, -1},
-		{"-1x-1", -1, -1},
-		{"overflow_negative", math.MaxInt, 2},
-		{"overflow_positive", math.MaxInt, math.MaxInt},
+		{"0x5", 0, 5, 500},
+		{"5x0", 5, 0, 500},
+		{"0x0", 0, 0, 500},
+		{"-1x5", -1, 5, 500},
+		{"5x-1", 5, -1, 500},
+		{"-1x-1", -1, -1, 500},
+		{"overflow_negative", math.MaxInt, 2, 500},
+		{"overflow_positive", math.MaxInt, math.MaxInt, 500},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			world, err := NewWorld(tt.width, tt.height)
+			world, err := NewWorld(tt.width, tt.height, tt.tileSizeMeters)
 
 			if err == nil {
 				t.Fatal("expected an error")
@@ -75,7 +77,7 @@ func TestWorldInvalidSizes(t *testing.T) {
 }
 
 func TestWorldInitialTerrain(t *testing.T) {
-	world, err := NewWorld(5, 5)
+	world, err := NewWorld(5, 5, 500)
 
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -92,8 +94,8 @@ func TestWorldInitialTerrain(t *testing.T) {
 }
 
 func TestWorldInBounds(t *testing.T) {
-	world6x4, err1 := NewWorld(6, 4)
-	world1x1, err2 := NewWorld(1, 1)
+	world6x4, err1 := NewWorld(6, 4, 500)
+	world1x1, err2 := NewWorld(1, 1, 500)
 
 	if err1 != nil {
 		t.Fatalf("unexpected error creating 6x4 world: %v", err1)
@@ -144,7 +146,7 @@ func TestWorldInBounds(t *testing.T) {
 }
 
 func TestWorldIndex(t *testing.T) {
-	world, err1 := NewWorld(6, 4)
+	world, err1 := NewWorld(6, 4, 500)
 
 	if err1 != nil {
 		t.Fatalf("unexpected error creating 6x4 world: %v", err1)
@@ -183,7 +185,7 @@ func TestWorldIndex(t *testing.T) {
 }
 
 func TestWorldIndexOutOfBounds(t *testing.T) {
-	world, err1 := NewWorld(6, 4)
+	world, err1 := NewWorld(6, 4, 500)
 
 	if err1 != nil {
 		t.Fatalf("unexpected error creating 6x4 world: %v", err1)
@@ -216,7 +218,7 @@ func TestWorldIndexOutOfBounds(t *testing.T) {
 }
 
 func TestWorldTileAt(t *testing.T) {
-	world, err := NewWorld(3, 2)
+	world, err := NewWorld(3, 2, 500)
 
 	if err != nil {
 		t.Fatalf("unexpected error creating 3x2 world: %v", err)
@@ -257,7 +259,7 @@ func TestWorldTileAt(t *testing.T) {
 }
 
 func TestWorldTileAtOutOfBounds(t *testing.T) {
-	world, err := NewWorld(6, 4)
+	world, err := NewWorld(6, 4, 500)
 
 	if err != nil {
 		t.Fatalf("unexpected error creating 6x4 world: %v", err)
@@ -290,7 +292,7 @@ func TestWorldTileAtOutOfBounds(t *testing.T) {
 }
 
 func TestWorldTileAtCopy(t *testing.T) {
-	world, err1 := NewWorld(1, 1)
+	world, err1 := NewWorld(1, 1, 500)
 
 	if err1 != nil {
 		t.Fatalf("unexpected error creating 1x1 world: %v", err1)
@@ -337,7 +339,7 @@ func TestWorldSetTerrain(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			world, err := NewWorld(3, 2)
+			world, err := NewWorld(3, 2, 500)
 
 			if err != nil {
 				t.Fatalf("unexpected error creating 3x2 world: %v", err)
@@ -373,7 +375,7 @@ func TestWorldSetTerrainOutOfBounds(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			world, err1 := NewWorld(6, 4)
+			world, err1 := NewWorld(6, 4, 500)
 
 			if err1 != nil {
 				t.Fatalf("unexpected error creating 6x4 world: %v", err1)
@@ -397,7 +399,7 @@ func TestWorldSetTerrainOutOfBounds(t *testing.T) {
 }
 
 func TestWorldSetTerrainIsolation(t *testing.T) {
-	world, err := NewWorld(3, 3)
+	world, err := NewWorld(3, 3, 500)
 
 	if err != nil {
 		t.Fatalf("unexpected error while creating 3x3 world: %v", err)
@@ -457,7 +459,7 @@ func TestWorldSetTerrainInvalid(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			world, err := NewWorld(1, 1)
+			world, err := NewWorld(1, 1, 500)
 			if err != nil {
 				t.Fatalf("Unexpected error generating 1x1 world: %v", err)
 			}
@@ -471,6 +473,55 @@ func TestWorldSetTerrainInvalid(t *testing.T) {
 
 			if world.tiles[0].terrain != Forest {
 				t.Fatalf("expected %q, got %q", Forest, world.tiles[0].terrain)
+			}
+		})
+	}
+}
+
+func TestWorldTileSizeMetersValid(t *testing.T) {
+	tests := []struct {
+		name           string
+		tileSizeMeters int
+	}{
+		{"tileSize_500m", 500},
+		{"tileSize_1m", 1},
+		{"tileSize_1000m", 1000},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			world, err := NewWorld(1, 1, tt.tileSizeMeters)
+			if err != nil {
+				t.Fatalf("Unexpected error generating 1x1 world: %v", err)
+			}
+			if world == nil {
+				t.Fatal("unexpected error: world is nil")
+			}
+
+			if world.TileSizeMeters() != tt.tileSizeMeters {
+				t.Fatalf("expected tile size %d, got %d meters", tt.tileSizeMeters, world.TileSizeMeters())
+			}
+		})
+	}
+}
+
+func TestWorldTileSizeMetersInvalid(t *testing.T) {
+	tests := []struct {
+		name           string
+		tileSizeMeters int
+	}{
+		{"tileSize_zero", 0},
+		{"tileSize_negative", -1},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			world, err := NewWorld(1, 1, tt.tileSizeMeters)
+			if err == nil {
+				t.Fatalf("Expected error for invalid tile size %d meters", tt.tileSizeMeters)
+			}
+			if world != nil {
+				t.Fatalf("expected world to be nil, got %v", world)
 			}
 		})
 	}

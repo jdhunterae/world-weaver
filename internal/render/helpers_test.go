@@ -30,10 +30,10 @@ func mixedTerrainFixture() []terrainPlacement {
 	}
 }
 
-func newTestWorld(t *testing.T, width, height int) *world.World {
+func newTestWorld(t *testing.T, width, height, tileSize int) *world.World {
 	t.Helper()
 
-	w, err := world.NewWorld(width, height)
+	w, err := world.NewWorld(width, height, tileSize)
 	if err != nil {
 		t.Fatalf("unexpected error creating %dx%d world: %v", width, height, err)
 	}
