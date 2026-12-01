@@ -19,7 +19,7 @@ func TestASCIINilWorld(t *testing.T) {
 }
 
 func TestASCIIUnknownTerrain(t *testing.T) {
-	w := newTestWorld(t, 3, 2)
+	w := newTestWorld(t, 3, 2, 500)
 
 	ascii, err := ASCII(w)
 	if err != nil {
@@ -47,7 +47,7 @@ func TestASCIISingleTile(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			w := newTestWorld(t, 1, 1)
+			w := newTestWorld(t, 1, 1, 500)
 
 			setTestTerrain(t, w, terrainPlacement{
 				pos: world.Position{X: 0, Y: 0}, terrain: tt.terrain})
@@ -66,7 +66,7 @@ func TestASCIISingleTile(t *testing.T) {
 }
 
 func TestASCIISingleRow(t *testing.T) {
-	w := newTestWorld(t, 5, 1)
+	w := newTestWorld(t, 5, 1, 500)
 
 	tiles := []terrainPlacement{
 		{world.Position{X: 0, Y: 0}, world.Grassland},
@@ -90,7 +90,7 @@ func TestASCIISingleRow(t *testing.T) {
 }
 
 func TestASCIISingleColumn(t *testing.T) {
-	w := newTestWorld(t, 1, 5)
+	w := newTestWorld(t, 1, 5, 500)
 	tiles := []terrainPlacement{
 		{world.Position{X: 0, Y: 0}, world.Grassland},
 		{world.Position{X: 0, Y: 1}, world.Forest},
@@ -113,7 +113,7 @@ func TestASCIISingleColumn(t *testing.T) {
 }
 
 func TestASCIIMixedTerrain(t *testing.T) {
-	w := newTestWorld(t, 4, 3)
+	w := newTestWorld(t, 4, 3, 500)
 	tiles := mixedTerrainFixture()
 
 	setTestTerrain(t, w, tiles...)
@@ -130,7 +130,7 @@ func TestASCIIMixedTerrain(t *testing.T) {
 }
 
 func TestASCIIPreservedWorld(t *testing.T) {
-	w := newTestWorld(t, 4, 3)
+	w := newTestWorld(t, 4, 3, 500)
 	tiles := mixedTerrainFixture()
 
 	setTestTerrain(t, w, tiles...)
